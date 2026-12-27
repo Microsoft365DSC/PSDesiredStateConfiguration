@@ -25,7 +25,7 @@ Compiles a configuration script without triggering the engine's parse-time resou
 Invoke-DscFastCompile
     -Path <string> | -ScriptText <string> | -Prepared <object>
     [-ConfigurationName <string>]       # required only when the script defines several configurations and does not invoke one itself
-    [-Parameters <hashtable>]           # splatted onto the configuration invocation
+    [-Parameters <hashtable>]           # splatted onto the configuration invocation and passed to the param block of the script
     [-ConfigurationData <hashtable|string>]
     [-OutputPath <string>]
     [-SchemaCachePath <string[]>]       # explicit cache files; otherwise resolution order below (not with -Prepared)

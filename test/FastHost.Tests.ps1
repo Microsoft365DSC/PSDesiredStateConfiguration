@@ -471,20 +471,25 @@ Configuration ReservedNameCfg
         $outputDirectory = Join-Path $TestDrive 'self-out'
         $scriptPath = Join-Path $TestDrive 'SelfInvoke.ps1'
         $text = @"
+param ([string] `$Value)
 Configuration SelfInvokeCfg
 {
+    param ([string] `$Value)
     Import-DscResource -ModuleName xTestClassResource
-    ResourceForTests1 a { Prop1 = 'self' }
+    ResourceForTests1 a { Prop1 = `$Value }
 }
-SelfInvokeCfg -OutputPath '$outputDirectory'
+SelfInvokeCfg -OutputPath '$outputDirectory' -Value `$Value
 "@
         Set-Content -Path $scriptPath -Value $text -Encoding Ascii
-        $result = Invoke-DscFastCompile -Path $scriptPath
+        $result = Invoke-DscFastCompile -Path $scriptPath -Parameters @{ Value = 'passed to the script'; Unknown = 'ignored' } `
+            -OutputPath (Join-Path $TestDrive 'ignored-out') -WarningVariable warnings -WarningAction SilentlyContinue
+        $warnings | Should -Match 'Ignoring: OutputPath'
         @($result).Count | Should -Be 1
         $result | Should -BeOfType ([System.IO.FileInfo])
         $result.Name | Should -Be 'localhost.mof'
         $result.DirectoryName | Should -Be $outputDirectory
         (Get-Content -Path $result.FullName -Raw) | Should -Match 'instance of ResourceForTests1'
+        (Get-Content -Path $result.FullName -Raw) | Should -Match 'passed to the script'
     }
 
     It 'compiles a schema based resource module through the fast path' {
