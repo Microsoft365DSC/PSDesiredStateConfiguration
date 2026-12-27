@@ -6,7 +6,7 @@
 
     RootModule = 'PSDesiredStateConfiguration.psm1'
 
-    ModuleVersion = '3.1.15'
+    ModuleVersion = '3.1.16'
 
     CompatiblePSEditions = @('Desktop', 'Core')
 

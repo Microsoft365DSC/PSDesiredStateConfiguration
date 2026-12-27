@@ -804,10 +804,24 @@ function Invoke-DscFastCompileBody
     }
     try
     {
-        $selfInvocationOutput = @(. $scriptBlock)
+        $scriptParameters = @{}
+        foreach ($parameterName in $scriptBlock.Ast.ParamBlock.Parameters.Name.VariablePath.UserPath)
+        {
+            if ($null -ne $Parameters -and $Parameters.ContainsKey($parameterName))
+            {
+                $scriptParameters[$parameterName] = $Parameters[$parameterName]
+            }
+        }
+
+        $selfInvocationOutput = @(. $scriptBlock @scriptParameters)
         $mofFiles = @($selfInvocationOutput | Where-Object { $_ -is [System.IO.FileInfo] })
         if ($mofFiles.Count -gt 0)
         {
+            if ($OutputPath)
+            {
+                Write-Warning -Message 'The script invokes its configuration itself, which decides the location of the MOF files. Ignoring: OutputPath.'
+            }
+
             return $mofFiles
         }
 
