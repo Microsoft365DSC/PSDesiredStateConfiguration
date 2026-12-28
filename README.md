@@ -99,6 +99,14 @@ A cache is used only when its format version, module name, version, and fingerpr
 - While the engine is loaded, `Import-Module PSDesiredStateConfiguration` and every unqualified
   `Configuration`, `Get-DscResource` etc. call resolve to the
   engine. Reach the installed module explicitly by path if a session needs both.
+- `Configuration`, `Get-DscResource`, `Invoke-DscResource` and `New-DscChecksum` do not auto-load the
+  engine. Import `M365DSC.PSDesiredStateConfiguration` to use it, or import the installed
+  `PSDesiredStateConfiguration` module to use the standard engine.
+- PowerShell 7 does not include a DSC engine that can compile. Before running a configuration script
+  directly, import `M365DSC.PSDesiredStateConfiguration` or install `PSDesiredStateConfiguration` 2.x.
+  `Invoke-M365DSCConfigurationBuild` of Microsoft365DSC imports the engine itself.
+- With the engine loaded and another `PSDesiredStateConfiguration` version installed,
+  `Import-DscResource -ModuleName PSDesiredStateConfiguration` needs `-ModuleVersion`.
 - Do not copy the compatibility module into a machine-wide module folder with a version lower than an
   installed gallery module - name resolution takes the first `PSModulePath` folder that has the module
   and then its highest version, so a lower version in the same folder loses.
