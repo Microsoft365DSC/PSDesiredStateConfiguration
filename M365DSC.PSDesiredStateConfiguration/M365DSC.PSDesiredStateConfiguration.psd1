@@ -66,9 +66,11 @@
     # NestedModules = @()
 
     # Functions to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no functions to export.
-    # The bundled compatibility module exports the commands shared with the standard PSDesiredStateConfiguration module.
-    # Listing them here would auto-load this engine in place of the standard one.
     FunctionsToExport = @(
+            'Configuration'
+            'New-DscChecksum'
+            'Get-DscResource'
+            'Invoke-DscResource'
             'Invoke-DscFastCompile'
             'ConvertTo-DscFastCompileText'
             'Export-DscSchemaCache'

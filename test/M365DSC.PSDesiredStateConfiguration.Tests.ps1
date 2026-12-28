@@ -28,20 +28,15 @@ Describe 'Test M365DSC.PSDesiredStateConfiguration' {
         }
 
         It 'The module should export the <CommandName> command' -TestCases @(
+            @{ CommandName = 'Configuration' }
+            @{ CommandName = 'New-DscChecksum' }
+            @{ CommandName = 'Get-DscResource' }
+            @{ CommandName = 'Invoke-DscResource' }
             @{ CommandName = 'Invoke-DscFastCompile' }
             @{ CommandName = 'Export-DscSchemaCache' }
             @{ CommandName = 'Test-DscSchemaCache' }
         ) {
             $script:engine.ExportedFunctions.Keys | Should -Contain $CommandName
-        }
-
-        It 'The module should not auto-load for the <CommandName> command' -TestCases @(
-            @{ CommandName = 'Configuration' }
-            @{ CommandName = 'New-DscChecksum' }
-            @{ CommandName = 'Get-DscResource' }
-            @{ CommandName = 'Invoke-DscResource' }
-        ) {
-            $script:engine.ExportedFunctions.Keys | Should -Not -Contain $CommandName
         }
 
         It 'The <CommandName> command should be callable by name' -TestCases @(
