@@ -9,7 +9,7 @@
     RootModule = 'M365DSC.PSDesiredStateConfiguration.psm1'
 
     # Version number of this module.
-    ModuleVersion = '3.1.16'
+    ModuleVersion = '3.1.17'
 
     # Supported PSEditions
     CompatiblePSEditions = @('Desktop', 'Core')

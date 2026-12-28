@@ -92,13 +92,22 @@ A cache is used only when its format version, module name, version, and fingerpr
 ## Coexistence with other PSDesiredStateConfiguration versions
 
 - Windows PowerShell 5.1 ships an inbox PSDesiredStateConfiguration 1.1 in `C:\Windows\System32`, and PowerShell 7
-  users typically install gallery 2.0.7. The engine module has its own name and never collides with them.
+  users can install 2.x from the gallery. The engine module has its own name and can be installed next to them.
+  On PowerShell 7, Microsoft365DSC does not need 2.x when this engine is installed.
 - The bundled compatibility module does use the name `PSDesiredStateConfiguration`, but only for the
   process that imported the engine. The `PSModulePath` entry is added to the process environment and
   removed again on `Remove-Module` (or session closure). Other sessions and other users are unaffected.
 - While the engine is loaded, `Import-Module PSDesiredStateConfiguration` and every unqualified
   `Configuration`, `Get-DscResource` etc. call resolve to the
   engine. Reach the installed module explicitly by path if a session needs both.
+- `Get-DscResource`, `Invoke-DscResource` and `New-DscChecksum` can auto-load the engine when they are
+  the first DSC command of a session. To use the installed `PSDesiredStateConfiguration` module, import
+  it before the first DSC command.
+- PowerShell 7 does not include a DSC engine that can compile. Before running a configuration script
+  directly, import `M365DSC.PSDesiredStateConfiguration` or install `PSDesiredStateConfiguration` 2.x.
+  `Invoke-M365DSCConfigurationBuild` of Microsoft365DSC imports the engine itself.
+- With the engine loaded and another `PSDesiredStateConfiguration` version installed,
+  `Import-DscResource -ModuleName PSDesiredStateConfiguration` needs `-ModuleVersion`.
 - Do not copy the compatibility module into a machine-wide module folder with a version lower than an
   installed gallery module - name resolution takes the first `PSModulePath` folder that has the module
   and then its highest version, so a lower version in the same folder loses.
