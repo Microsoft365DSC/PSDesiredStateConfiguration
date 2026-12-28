@@ -86,6 +86,7 @@ $script:ConfigurationNestingStack = New-Object -TypeName 'System.Collections.Gen
 $script:CimKeywordImplementationFunction = $null
 $script:MofTypeConstraintMap = @{}
 $script:FastPropertyWriting = $true
+$script:ImportedClassModules = $null
 $script:FastHostActive = $false
 $script:FastHostValidateMof = $false
 $script:FastHostKeywords = $null
@@ -2036,6 +2037,7 @@ function Configuration
             # which simplifies cleanup.
             #
             $script:functionsToDefine = New-Object -TypeName 'System.Collections.Generic.Dictionary[string,ScriptBlock]'([System.StringComparer]::OrdinalIgnoreCase)
+            $script:ImportedClassModules = New-Object -TypeName 'System.Collections.Generic.HashSet[System.String]' -ArgumentList ([System.StringComparer]::OrdinalIgnoreCase)
 
             if ($null -eq $ConfigurationData)
             {
@@ -2169,7 +2171,11 @@ function Configuration
 
             foreach ($mod in $modulesInfo) {
 
-                $null = ImportClassResourcesFromModule -Module $mod -Resources $res -functionsToDefine $functionsToDefine
+                # Every use of a composite resource runs this loop again within the same compile
+                if ($script:ImportedClassModules.Add("$($mod.Path)|$($res -join ',')"))
+                {
+                    $null = ImportClassResourcesFromModule -Module $mod -Resources $res -functionsToDefine $functionsToDefine
+                }
 
                 $dscResourcesPath = Join-Path -Path $mod.ModuleBase -ChildPath 'DscResources'
                 if (Test-Path $dscResourcesPath)
@@ -4914,16 +4920,16 @@ Export-ModuleMember -Function @(
 ###########################################################
 #  Aliases
 ###########################################################
-New-Alias -Name 'sacfg' -Value 'Start-DSCConfiguration'
-New-Alias -Name 'tcfg' -Value 'Test-DSCConfiguration'
-New-Alias -Name 'gcfg' -Value 'Get-DSCConfiguration'
-New-Alias -Name 'rtcfg' -Value 'Restore-DSCConfiguration'
-New-Alias -Name 'glcm' -Value 'Get-DSCLocalConfigurationManager'
-New-Alias -Name 'slcm' -Value 'Set-DSCLocalConfigurationManager'
-New-Alias -Name 'pbcfg' -Value 'Publish-DSCConfiguration'
-New-Alias -Name 'ulcm' -Value 'Update-DscLocalConfigurationManager'
-New-Alias -Name 'upcfg' -Value 'Update-DSCConfiguration'
-New-Alias -Name 'gcfgs' -Value 'Get-DscConfigurationStatus'
+New-Alias -Name 'sacfg' -Value 'Start-DSCConfiguration' -Force
+New-Alias -Name 'tcfg' -Value 'Test-DSCConfiguration' -Force
+New-Alias -Name 'gcfg' -Value 'Get-DSCConfiguration' -Force
+New-Alias -Name 'rtcfg' -Value 'Restore-DSCConfiguration' -Force
+New-Alias -Name 'glcm' -Value 'Get-DSCLocalConfigurationManager' -Force
+New-Alias -Name 'slcm' -Value 'Set-DSCLocalConfigurationManager' -Force
+New-Alias -Name 'pbcfg' -Value 'Publish-DSCConfiguration' -Force
+New-Alias -Name 'ulcm' -Value 'Update-DscLocalConfigurationManager' -Force
+New-Alias -Name 'upcfg' -Value 'Update-DSCConfiguration' -Force
+New-Alias -Name 'gcfgs' -Value 'Get-DscConfigurationStatus' -Force
 
 . "$PSScriptRoot\SchemaCache.ps1"
 . "$PSScriptRoot\FastHost.ps1"

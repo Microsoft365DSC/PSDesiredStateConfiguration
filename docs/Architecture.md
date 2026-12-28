@@ -278,10 +278,11 @@ sequenceDiagram
 Two details of the import loop are worth knowing. Modules named by `Import-DscResource` are resolved
 with `Get-Module -ListAvailable -FullyQualifiedName` and then reduced to **one module info per name**,
 either the highest version or the requested one, so a machine with five versions installed does not
-import five times. And the CIM and script keyword import only runs when the module actually has a
-`DscResources` folder, which is how script based and composite resources come into scope. A composite
-resource is imported as a module in its own right and reloaded when its `*.schema.psm1` changed since
-the last compile in the session.
+import five times. The classes of a module are imported once per top level compile, also when several
+composite resources name the same module. And the CIM and script keyword import only runs when the
+module actually has a `DscResources` folder, which is how script based and composite resources come
+into scope. A composite resource is imported as a module in its own right and reloaded when its
+`*.schema.psm1` changed since the last compile in the session.
 
 ## Fast compile path
 
