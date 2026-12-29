@@ -445,7 +445,7 @@ configuration CompositeOuterCfg
         $result.Exists | Should -Be $true
     }
 
-    It 'imports the classes of a module once per compile when a composite is used repeatedly' {
+    It 'looks up a module and imports its classes once per compile when a composite is used repeatedly' {
         $text = @'
 configuration CompositeRepeatedCfg
 {
@@ -462,6 +462,9 @@ configuration CompositeRepeatedCfg
         Mock -ModuleName M365DSC.PSDesiredStateConfiguration -CommandName ImportClassResourcesFromModule -MockWith {
             [Microsoft.PowerShell.DesiredStateConfiguration.Internal.DscClassCache]::ImportClassResourcesFromModule($Module, $Resources, $functionsToDefine)
         }
+        Mock -ModuleName M365DSC.PSDesiredStateConfiguration -CommandName Get-Module -MockWith {
+            Microsoft.PowerShell.Core\Get-Module @PesterBoundParameters
+        }
         foreach ($run in 'first', 'second')
         {
             $result = Invoke-PSDscConfigurationText -Text $text -Name CompositeRepeatedCfg -OutputPath (Join-Path $TestDrive "composite-$run")
@@ -469,6 +472,7 @@ configuration CompositeRepeatedCfg
         }
 
         Should -Invoke -ModuleName M365DSC.PSDesiredStateConfiguration -CommandName ImportClassResourcesFromModule -ParameterFilter { $Module.Name -eq 'xTestClassResource' } -Times 2 -Exactly
+        Should -Invoke -ModuleName M365DSC.PSDesiredStateConfiguration -CommandName Get-Module -ParameterFilter { $FullyQualifiedName.Name -eq 'xTestClassResource' } -Times 2 -Exactly
     }
 
     It 'writes the output under the configuration name when no output path is given' {

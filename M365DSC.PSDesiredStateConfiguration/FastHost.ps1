@@ -193,6 +193,18 @@ function Get-FastHostMaskedAst
     )
 
     $masked = [regex]::Replace($Text, '(?i)\bConfiguration\b', 'C0nfiguration')
+
+    # A property name and its value form one token when the equals sign has no spaces, for example
+    # in Items=@( or Item=Keyword{. The replacement has the same length to keep all offsets.
+    $masked = [regex]::Replace($masked, '(?<![\w$.:\-\]}])\w+(?:=[ \t]*|[ \t]+=)(?=@\(|\w+\s*\{)', {
+            param ($Match)
+
+            if ($Match.Length -lt 4)
+            {
+                return $Match.Value
+            }
+            return 'x'.PadRight($Match.Length - 3, 'x') + ' = '
+        })
     $tokens = $null
     $parseErrors = $null
     [System.Management.Automation.Language.Parser]::ParseInput($masked, [ref]$tokens, [ref]$parseErrors)
