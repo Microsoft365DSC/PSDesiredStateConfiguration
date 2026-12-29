@@ -1989,9 +1989,13 @@ function Configuration
             }
             $Script:ExplicitlyImportedModules[ $_.Name ] = $versionToUse
         }
-        $moduleInfos = Get-Module -ListAvailable -FullyQualifiedName $moduleToImport | Sort-Object -Property Version -Descending
+        $lookupKey = $moduleToImport -join ';'
+        if (-not $script:ResolvedModules.ContainsKey($lookupKey))
+        {
+            $script:ResolvedModules[$lookupKey] = Get-Module -ListAvailable -FullyQualifiedName $moduleToImport | Sort-Object -Property Version -Descending
+        }
 
-        return $moduleInfos
+        return $script:ResolvedModules[$lookupKey]
     }
 
     $nestingPushed = $false
@@ -2037,6 +2041,7 @@ function Configuration
             # which simplifies cleanup.
             #
             $script:functionsToDefine = New-Object -TypeName 'System.Collections.Generic.Dictionary[string,ScriptBlock]'([System.StringComparer]::OrdinalIgnoreCase)
+            $script:ResolvedModules = @{}
             $script:ImportedClassModules = New-Object -TypeName 'System.Collections.Generic.HashSet[System.String]' -ArgumentList ([System.StringComparer]::OrdinalIgnoreCase)
 
             if ($null -eq $ConfigurationData)
