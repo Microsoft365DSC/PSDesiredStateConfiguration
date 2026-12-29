@@ -345,7 +345,14 @@ Configuration FastParityCfg
         @($difference).Count | Should -Be 0
     }
 
-    It 'merges a nested CIM instance written with a next-line brace' {
+    It 'merges a nested CIM instance written with a next-line brace after "<EqualsSign>"' -TestCases @(
+        @{ EqualsSign = ' = ' }
+        @{ EqualsSign = '=' }
+        @{ EqualsSign = '= ' }
+        @{ EqualsSign = ' =' }
+    ) {
+        param ($EqualsSign)
+
         # 'PropertyName = KeywordName' parses as a single command inside a configuration
         # body, not as an assignment. The merge has to look past the property name to
         # find the keyword. Without that, the next-line brace stays a separate statement
@@ -369,11 +376,15 @@ Configuration NestedBraceCfg
                 {
                     EmbClassStr1 = 'arr1'
                 }
+                EmbClass{
+                    EmbClassStr1 = 'arr2'
+                }
             )
         }
     }
 }
 '@
+        $text = $text -replace '(EmbClassObj|EmbClassObjArray) = ', "`$1$EqualsSign"
         $fast = Invoke-DscFastCompile -ScriptText $text -OutputPath (Join-Path $TestDrive 'nested-fast') -NoFallback
         @($fast).Count | Should -Be 1
         $fast.Exists | Should -Be $true
