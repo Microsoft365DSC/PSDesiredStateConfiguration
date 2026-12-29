@@ -462,8 +462,8 @@ configuration CompositeRepeatedCfg
         Mock -ModuleName M365DSC.PSDesiredStateConfiguration -CommandName ImportClassResourcesFromModule -MockWith {
             [Microsoft.PowerShell.DesiredStateConfiguration.Internal.DscClassCache]::ImportClassResourcesFromModule($Module, $Resources, $functionsToDefine)
         }
-        Mock -ModuleName M365DSC.PSDesiredStateConfiguration -CommandName Get-Module -ParameterFilter { $FullyQualifiedName.Name -eq 'xTestClassResource' } -MockWith {
-            Microsoft.PowerShell.Core\Get-Module -ListAvailable -FullyQualifiedName $FullyQualifiedName
+        Mock -ModuleName M365DSC.PSDesiredStateConfiguration -CommandName Get-Module -MockWith {
+            Microsoft.PowerShell.Core\Get-Module @PesterBoundParameters
         }
         foreach ($run in 'first', 'second')
         {
